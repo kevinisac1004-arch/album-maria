@@ -1,8 +1,7 @@
 /**
  * ============================================================================
  * MOTOR DE SONIDO DUAL (audioEngine.js)
- * Capa 1: Síntesis procedural inmediata con Web Audio API (sin archivos)
- * Capa 2: Carga automática de archivos .mp3 opcionales en assets/audio/
+ * Carga inmediata de música ambiental (.wav/.mp3) + respaldo Web Audio API
  * ============================================================================
  */
 
@@ -17,18 +16,39 @@ export class AudioEngine {
     this.ambientVolume = 0.4;
     this.isAmbientPlaying = false;
 
-    // Capa 2: audios personalizados detectados
     this.customTracks = {
       pageFlip: null,
       bookOpen: null,
       ambient: null
     };
 
-    // Nodos de ambiente procedural (respaldo si no hay ambient.mp3)
+    this.ambientFailed = false;
     this.ambientNodes = null;
     this.ambientMasterGain = null;
 
-    this.detectCustomAudioFiles();
+    this.initAmbientTrack();
+    this.detectCustomSfxFiles();
+  }
+
+  /** Prepara la pista ambiental de inmediato para evitar desfases al abrir el libro */
+  initAmbientTrack() {
+    if (!this.config.ambientUrl) return;
+
+    const audio = new Audio(this.config.ambientUrl);
+    audio.loop = true;
+    audio.preload = "auto";
+
+    audio.addEventListener("loadedmetadata", () => {
+      this.ambientFailed = false;
+      this.onStatusChange("Música de piano lista");
+    });
+
+    audio.addEventListener("error", () => {
+      this.ambientFailed = true;
+      this.onStatusChange("Motor procedural Web Audio listo (sin archivo de música)");
+    });
+
+    this.customTracks.ambient = audio;
   }
 
   /** Desbloquea el AudioContext en la primera interacción del usuario */
@@ -44,15 +64,12 @@ export class AudioEngine {
     }
   }
 
-  /** Detecta silenciosamente si el usuario colocó archivos .mp3 en assets/audio/ */
-  async detectCustomAudioFiles() {
+  /** Detecta efectos de hoja/tapa personalizados si existen en assets/audio/ */
+  async detectCustomSfxFiles() {
     const checks = [
       { key: "pageFlip", url: this.config.pageFlipUrl },
-      { key: "bookOpen", url: this.config.bookOpenUrl },
-      { key: "ambient", url: this.config.ambientUrl }
+      { key: "bookOpen", url: this.config.bookOpenUrl }
     ];
-
-    let foundCount = 0;
 
     await Promise.all(
       checks.map(async ({ key, url }) => {
@@ -62,23 +79,13 @@ export class AudioEngine {
           if (res.ok) {
             const audio = new Audio(url);
             audio.preload = "auto";
-            if (key === "ambient") {
-              audio.loop = true;
-            }
             this.customTracks[key] = audio;
-            foundCount++;
           }
         } catch {
-          // Si no existe el archivo, se usa síntesis procedural sin errores
+          // Respaldo procedural silencioso
         }
       })
     );
-
-    if (foundCount > 0) {
-      this.onStatusChange(`Audio personalizado activo (${foundCount} pista${foundCount > 1 ? "s" : ""} MP3)`);
-    } else {
-      this.onStatusChange("Motor procedural Web Audio listo (sin MP3 externos)");
-    }
   }
 
   setMuted(muted) {
@@ -95,7 +102,6 @@ export class AudioEngine {
     this.syncAmbientVolume();
   }
 
-  /** Sonido orgánico de paso de hoja */
   playPageFlip() {
     if (this.isMuted || this.sfxVolume <= 0.01) return;
     this.unlock();
@@ -110,7 +116,6 @@ export class AudioEngine {
     this.synthesizePaperFlip(0.26, 1350, 520);
   }
 
-  /** Sonido más grave y cálido al abrir o cerrar la tapa dura */
   playBookCover() {
     if (this.isMuted || this.sfxVolume <= 0.01) return;
     this.unlock();
@@ -126,7 +131,6 @@ export class AudioEngine {
     this.synthesizeSoftThump();
   }
 
-  /** Clic sutil de interfaz */
   playUiClick() {
     if (this.isMuted || this.sfxVolume <= 0.01) return;
     this.unlock();
@@ -150,7 +154,6 @@ export class AudioEngine {
     osc.stop(now + 0.055);
   }
 
-  /** Activa o pausa la música / atmósfera ambiental con fade suave */
   toggleAmbient() {
     this.unlock();
     if (this.isAmbientPlaying) {
@@ -164,16 +167,39 @@ export class AudioEngine {
 
   startAmbient() {
     this.isAmbientPlaying = true;
+    this.stopProceduralAmbient();
 
-    if (this.customTracks.ambient) {
-      const track = this.customTracks.ambient;
+    const track = this.customTracks.ambient;
+    if (track && !this.ambientFailed) {
       track.volume = 0;
-      track.play().catch(() => {});
-      this.fadeHtmlAudio(track, this.isMuted ? 0 : this.ambientVolume, 700);
+      const playPromise = track.play();
+
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            if (!this.isAmbientPlaying) {
+              track.pause();
+              return;
+            }
+            this.onStatusChange("Música de piano activa");
+            this.fadeHtmlAudio(track, this.isMuted ? 0 : this.ambientVolume, 700);
+          })
+          .catch(() => {
+            if (!this.isAmbientPlaying) return;
+            this.ambientFailed = true;
+            this.onStatusChange("Respaldo procedural activo (revisa assets/audio/)");
+            this.startProceduralAmbient();
+          });
+      } else {
+        this.fadeHtmlAudio(track, this.isMuted ? 0 : this.ambientVolume, 700);
+      }
       return;
     }
 
-    // Atmósfera cálida procedural si no hay ambient.mp3
+    this.startProceduralAmbient();
+  }
+
+  startProceduralAmbient() {
     if (!this.ctx) return;
     this.stopProceduralAmbient();
 
@@ -187,7 +213,6 @@ export class AudioEngine {
     filter.type = "lowpass";
     filter.frequency.setValueAtTime(420, now);
 
-    // Acorde cálido en Re mayor 9 (suave y relajante para lectura)
     const freqs = [146.83, 220.0, 277.18, 329.63];
     const oscs = freqs.map((freq, idx) => {
       const osc = this.ctx.createOscillator();
@@ -214,7 +239,9 @@ export class AudioEngine {
 
     if (this.customTracks.ambient) {
       const track = this.customTracks.ambient;
-      this.fadeHtmlAudio(track, 0, 450, () => track.pause());
+      this.fadeHtmlAudio(track, 0, 450, () => {
+        if (!this.isAmbientPlaying) track.pause();
+      });
     }
 
     this.stopProceduralAmbient();
@@ -244,7 +271,7 @@ export class AudioEngine {
   syncAmbientVolume() {
     if (!this.isAmbientPlaying) return;
 
-    if (this.customTracks.ambient) {
+    if (this.customTracks.ambient && !this.ambientFailed) {
       this.customTracks.ambient.volume = this.isMuted ? 0 : this.ambientVolume;
     }
 
@@ -255,7 +282,6 @@ export class AudioEngine {
     }
   }
 
-  /** Síntesis de ruido blanco filtrado que emula el roce de una página real */
   synthesizePaperFlip(duration, startFreq, endFreq) {
     if (!this.ctx) return;
 
@@ -264,7 +290,6 @@ export class AudioEngine {
     const buffer = this.ctx.createBuffer(1, bufferSize, sampleRate);
     const data = buffer.getChannelData(0);
 
-    // Ruido suavizado con ligera textura orgánica
     let lastOut = 0;
     for (let i = 0; i < bufferSize; i++) {
       const white = Math.random() * 2 - 1;
