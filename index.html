@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Libro Base Interactivo</title>
+
+  <!-- Tipografías Editoriales (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Hojas de estilo modulares -->
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/book-3d.css" />
+  <link rel="stylesheet" href="./css/animations.css" />
+</head>
+<body data-theme="ivory">
+
+  <!-- Barra superior flotante -->
+  <header class="hud-top" id="hudTop">
+    <div class="hud-group">
+      <button class="icon-btn" id="btnToc" aria-label="Abrir índice" title="Índice del libro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 6h16M4 12h12M4 18h16" stroke-linecap="round"/>
+        </svg>
+        <span class="btn-label">Índice</span>
+      </button>
+    </div>
+
+    <div class="hud-title-wrap">
+      <span class="hud-book-title" id="headerBookTitle">Libro Base Interactivo</span>
+    </div>
+
+    <div class="hud-group">
+      <button class="icon-btn" id="btnBookmark" aria-label="Guardar marcapáginas" title="Guardar o quitar marcapáginas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 4h12v17l-6-4-6 4V4z" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="btnTheme" aria-label="Cambiar tema de lectura" title="Cambiar tema (Marfil / Sepia / Noche)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="audio-control-wrap">
+        <button class="icon-btn" id="btnAudioPanel" aria-label="Configuración de sonido" title="Sonido y música ambiental">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" stroke-linejoin="round"/>
+            <path d="M15.5 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Panel desplegable de audio -->
+        <div class="audio-popover" id="audioPopover" hidden>
+          <div class="popover-header">
+            <span>Estudio de Sonido</span>
+            <button class="pill-btn" id="btnMuteAll" type="button">Activo</button>
+          </div>
+
+          <label class="slider-row">
+            <span>Efectos de papel</span>
+            <input type="range" id="rangeSfx" min="0" max="100" value="75" />
+          </label>
+
+          <div class="ambient-row">
+            <span>Música ambiental</span>
+            <button class="pill-btn secondary" id="btnAmbientToggle" type="button">Reproducir</button>
+          </div>
+
+          <label class="slider-row">
+            <span>Volumen ambiente</span>
+            <input type="range" id="rangeAmbient" min="0" max="100" value="40" />
+          </label>
+
+          <p class="audio-status" id="audioStatusText">Motor procedural Web Audio listo</p>
+        </div>
+      </div>
+
+      <button class="icon-btn" id="btnFullscreen" aria-label="Pantalla completa" title="Pantalla completa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Cajón lateral del índice -->
+  <div class="toc-backdrop" id="tocBackdrop" hidden></div>
+  <aside class="toc-drawer" id="tocDrawer" aria-hidden="true">
+    <div class="toc-header">
+      <div>
+        <p class="toc-eyebrow">Navegación</p>
+        <h2>Índice del Libro</h2>
+      </div>
+      <button class="icon-btn" id="btnCloseToc" aria-label="Cerrar índice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="bookmark-jump-box" id="bookmarkJumpBox" hidden>
+      <button class="bookmark-jump-btn" id="btnJumpBookmark" type="button">
+        <span>Ir a mi marcapáginas</span>
+        <strong id="bookmarkSavedLabel">Pág. 1</strong>
+      </button>
+    </div>
+
+    <nav class="toc-list" id="tocList"></nav>
+
+    <div class="toc-footer">
+      <span>Atajos: Flechas ← → · Espacio · Esc</span>
+    </div>
+  </aside>
+
+  <!-- Escenario principal del libro -->
+  <main class="book-stage" id="bookStage">
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Botón anterior -->
+    <button class="nav-arrow nav-prev" id="btnPrevPage" aria-label="Página anterior" title="Página anterior (←)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <!-- Vista Escritorio: Libro 3D de doble página -->
+    <div class="book-viewport" id="bookViewport">
+      <div class="book-wrapper is-closed-front" id="bookWrapper">
+        <!-- Grosor de hojas apiladas -->
+        <div class="book-stack book-stack-left" aria-hidden="true"></div>
+        <div class="book-stack book-stack-right" aria-hidden="true"></div>
+
+        <!-- Listón marcapáginas animado -->
+        <div class="book-ribbon" id="bookRibbon" aria-hidden="true"></div>
+
+        <!-- Contenedor donde bookEngine.js genera las hojas 3D -->
+        <div class="book-3d" id="book3d"></div>
+      </div>
+    </div>
+
+    <!-- Vista Móvil: Lector de página única optimizado -->
+    <section class="mobile-reader" id="mobileReader" aria-label="Lector móvil">
+      <div class="mobile-page-slot" id="mobilePageSlot"></div>
+    </section>
+
+    <!-- Botón siguiente -->
+    <button class="nav-arrow nav-next" id="btnNextPage" aria-label="Página siguiente" title="Página siguiente (→)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </main>
+
+  <!-- Barra inferior de progreso -->
+  <footer class="hud-bottom" id="hudBottom">
+    <div class="progress-meta">
+      <span id="pageCounter">Portada</span>
+      <span class="progress-hint">Haz clic en las esquinas, arrastra o usa ← →</span>
+    </div>
+    <div class="scrubber-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <input type="range" id="pageScrubber" min="0" max="5" step="1" value="0" aria-label="Progreso de lectura" />
+    </div>
+  </footer>
+
+  <!-- Modal Lightbox para zoom en ilustraciones -->
+  <div class="lightbox-modal" id="lightboxModal" hidden aria-modal="true" role="dialog">
+    <button class="icon-btn lightbox-close" id="btnCloseLightbox" aria-label="Cerrar vista ampliada">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <figure class="lightbox-figure">
+      <div class="lightbox-media" id="lightboxMedia"></div>
+      <figcaption class="lightbox-caption" id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+
+  <!-- Notificación sutil (Toast) -->
+  <div class="toast-notice" id="toastNotice" role="status" aria-live="polite"></div>
+
+  <!-- Punto de entrada modular ES6 -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

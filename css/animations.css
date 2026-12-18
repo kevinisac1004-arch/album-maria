@@ -1,0 +1,73 @@
+/* ==========================================================================
+   COREOGRAFÍA DE ANIMACIONES EDITORIALES Y ACCESIBILIDAD
+   ========================================================================== */
+
+@keyframes fadeUpReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes mobileSlideInNext {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes mobileSlideInPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Coreografía escalonada cuando una página entra en foco */
+.is-active-spread .anim-stagger {
+  animation: fadeUpReveal 0.62s var(--ui-ease) both;
+}
+
+.is-active-spread .anim-stagger:nth-child(1) { animation-delay: 0.08s; }
+.is-active-spread .anim-stagger:nth-child(2) { animation-delay: 0.16s; }
+.is-active-spread .anim-stagger:nth-child(3) { animation-delay: 0.24s; }
+.is-active-spread .anim-stagger:nth-child(4) { animation-delay: 0.32s; }
+.is-active-spread .anim-stagger:nth-child(5) { animation-delay: 0.40s; }
+
+.cover-emblem {
+  animation: gentleFloat 5s ease-in-out infinite;
+}
+
+.mobile-enter-next {
+  animation: mobileSlideInNext 0.36s var(--ui-ease) both;
+}
+
+.mobile-enter-prev {
+  animation: mobileSlideInPrev 0.36s var(--ui-ease) both;
+}
+
+/* Respeto estricto a usuarios con preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

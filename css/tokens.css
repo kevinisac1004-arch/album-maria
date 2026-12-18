@@ -1,0 +1,99 @@
+/* ==========================================================================
+   TOKENS DE DISEÑO EDITORIAL — ÁLBUM LITERARIO "MARÍA" (JORGE ISAACS)
+   ========================================================================== */
+
+:root {
+  /* Tipografía editorial */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Lora', Georgia, serif;
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Dimensiones del libro en escritorio */
+  --page-width: clamp(335px, 38vw, 510px);
+  --page-height: clamp(490px, 76vh, 710px);
+  --book-radius: 10px;
+  --cover-radius: 12px;
+
+  /* Física de animaciones */
+  --flip-duration: 920ms;
+  --flip-ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Tema por defecto: PERGAMINO ROMÁNTICO (Marfil + Vino Rosa + Oro) */
+  --bg-stage-start: #261b1c;
+  --bg-stage-end: #140e0f;
+  --stage-glow: rgba(196, 142, 112, 0.18);
+
+  --paper-bg: #fbf6ec;
+  --paper-bg-alt: #f3e9d8;
+  --paper-edge: #e5d7bf;
+  --paper-border: rgba(133, 86, 68, 0.24);
+
+  --ink-primary: #2b211c;
+  --ink-secondary: #5d4a41;
+  --ink-muted: #8a7568;
+
+  --accent: #8c3543;
+  --accent-soft: rgba(140, 53, 67, 0.1);
+  --ribbon-color: #8c2838;
+
+  /* Tapa dura romántica (Burdeos profundo y oro antiguo) */
+  --cover-bg-1: #4a1e28;
+  --cover-bg-2: #240e14;
+  --cover-gold: #e2c07d;
+  --cover-gold-muted: rgba(226, 192, 125, 0.48);
+  --cover-text: #faf2e4;
+
+  /* Interfaz flotante (HUD) */
+  --hud-bg: rgba(28, 19, 21, 0.78);
+  --hud-border: rgba(240, 214, 174, 0.16);
+  --hud-text: #f7efe4;
+  --hud-muted: rgba(247, 239, 228, 0.68);
+
+  /* Sombras */
+  --shadow-book: 0 28px 65px rgba(0, 0, 0, 0.58), 0 8px 20px rgba(0, 0, 0, 0.36);
+  --gutter-shadow-left: linear-gradient(to left, rgba(45, 22, 18, 0.22) 0%, rgba(45, 22, 18, 0.06) 9%, transparent 24%);
+  --gutter-shadow-right: linear-gradient(to right, rgba(45, 22, 18, 0.22) 0%, rgba(45, 22, 18, 0.06) 9%, transparent 24%);
+}
+
+/* TEMA SEPIA (Acuarela antigua / lectura cálida) */
+body[data-theme="sepia"] {
+  --bg-stage-start: #2b2117;
+  --bg-stage-end: #17110b;
+  --stage-glow: rgba(208, 155, 89, 0.2);
+
+  --paper-bg: #f3e5cc;
+  --paper-bg-alt: #e8d4b2;
+  --paper-edge: #d8be95;
+  --paper-border: rgba(122, 82, 42, 0.28);
+
+  --ink-primary: #332315;
+  --ink-secondary: #5e4630;
+  --ink-muted: #84694d;
+
+  --accent: #8f4726;
+  --accent-soft: rgba(143, 71, 38, 0.12);
+}
+
+/* TEMA NOCHE (Lectura nocturna de alto contraste suave) */
+body[data-theme="night"] {
+  --bg-stage-start: #14141d;
+  --bg-stage-end: #09090e;
+  --stage-glow: rgba(196, 134, 146, 0.14);
+
+  --paper-bg: #1c1d24;
+  --paper-bg-alt: #16171d;
+  --paper-edge: #2b2d38;
+  --paper-border: rgba(226, 192, 125, 0.2);
+
+  --ink-primary: #eee7dc;
+  --ink-secondary: #c2b8aa;
+  --ink-muted: #8c847a;
+
+  --accent: #e2c07d;
+  --accent-soft: rgba(226, 192, 125, 0.13);
+  --ribbon-color: #a83c4c;
+
+  --gutter-shadow-left: linear-gradient(to left, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.18) 10%, transparent 26%);
+  --gutter-shadow-right: linear-gradient(to right, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.18) 10%, transparent 26%);
+}
