@@ -138,7 +138,7 @@ export const BOOK_CONFIG = {
   audio: {
     pageFlipUrl: "./assets/audio/page-flip.mp3",
     bookOpenUrl: "./assets/audio/book-open.mp3",
-    ambientUrl: "./assets/audio/ambient.mp3"
+    ambientUrl: "./assets/audio/ambient.wav"
   },
 
   fallbackArtworks: FALLBACK_ARTWORKS,
