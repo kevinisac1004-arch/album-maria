@@ -342,3 +342,32 @@ window.addEventListener("keydown", (e) => {
     bookEngine.prev();
   }
 });
+
+// ============================================================================
+// INICIO AUTOMÁTICO DE LA MÚSICA AL ABRIR EL ÁLBUM POR PRIMERA VEZ
+// ============================================================================
+let musicAutoStarted = false;
+
+function autoStartAmbientMusic() {
+  if (musicAutoStarted || audioEngine.isMuted || audioEngine.isAmbientPlaying) return;
+  musicAutoStarted = true;
+  const isPlaying = audioEngine.toggleAmbient();
+  dom.btnAmbientToggle.textContent = isPlaying ? "Pausar" : "Reproducir";
+  dom.btnAmbientToggle.classList.toggle("secondary", !isPlaying);
+}
+
+const originalNext = bookEngine.next.bind(bookEngine);
+bookEngine.next = () => {
+  autoStartAmbientMusic();
+  originalNext();
+};
+
+const originalGoToPage = bookEngine.goToPage.bind(bookEngine);
+bookEngine.goToPage = (pageIndex) => {
+  if (pageIndex > 0) autoStartAmbientMusic();
+  originalGoToPage(pageIndex);
+};
+
+dom.btnAmbientToggle.addEventListener("click", () => {
+  musicAutoStarted = true;
+});
